@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Campus Assistant — Demo</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --primary:#1f6feb;
+      --muted:#6b7280;
+      --user:#daf2ff;
+      --bot:#f1f5f9;
+      --radius:14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#eef2ff 80%);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      color:#0f172a;
+    }
+    .container{
+      width:100%;
+      max-width:980px;
+      background:var(--card);
+      box-shadow:0 10px 30px rgba(15,23,42,0.08);
+      border-radius:20px;
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:0;
+      min-height:600px;
+    }
+    .sidebar{
+      padding:20px;
+      background:linear-gradient(180deg,#0f172a,#0b1220);
+      color:white;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      height:54px;width:54px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#06b6d4);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:20px;
+      box-shadow:0 6px 18px rgba(12,10,40,0.35);
+    }
+    .title{font-size:18px;font-weight:700}
+    .subtitle{font-size:13px;color:rgba(255,255,255,0.85)}
+    .quick{
+      margin-top:8px;
+      display:flex;flex-direction:column;gap:8px;
+    }
+    .btn{
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.06);
+      padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;color:white;text-align:left;
+    }
+    .main{
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .chat-area{
+      flex:1;
+      background:linear-gradient(180deg,#ffffff,#fbfdff);
+      padding:18px;
+      border-radius:12px;
+      overflow:auto;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      border:1px solid #e6edf5;
+    }
+    .message{max-width:78%;padding:10px 12px;border-radius:12px;line-height:1.35}
+    .msg-user{align-self:flex-end;background:var(--user);border-bottom-right-radius:6px}
+    .msg-bot{align-self:flex-start;background:var(--bot);border-bottom-left-radius:6px}
+    .meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .input-row{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-top:8px;
+    }
+    .input{
+      flex:1;
+      padding:12px 14px;border-radius:12px;border:1px solid #e1e7ef;font-size:15px;
+      outline:none;
+    }
+    .send{
+      background:var(--primary);color:white;padding:10px 14px;border-radius:12px;border:none;cursor:pointer;
+    }
+    .info-panel{
+      margin-top:6px;
+      font-size:13px;color:var(--muted);
+      background:#fbfdff;padding:12px;border-radius:10px;border:1px solid #eef4fb;
+    }
+    .chip{display:inline-block;padding:6px 8px;border-radius:999px;background:#eef2ff;color:var(--primary);font-size:13px;margin-right:6px;margin-bottom:6px}
+    footer{font-size:12px;color:var(--muted);margin-top:8px}
+    pre.db{
+      background:#0b1220;color:#dbeafe;padding:12px;border-radius:8px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,monospace;font-size:13px;
+    }
+    @media (max-width:880px){
+      .container{grid-template-columns:1fr;min-height:720px}
+      .sidebar{order:2}
+      .main{order:1}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="Smart Campus Assistant">
+    <aside class="sidebar" aria-hidden="false">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">SC</div>
+        <div>
+          <div class="title">Smart Campus Assistant</div>
+          <div class="subtitle">Campus chatbot • schedules • facilities • dining • library</div>
+        </div>
+      </div>
+
+      <div class="quick" aria-label="Quick actions">
+        <button class="btn" data-example="hours">Campus hours</button>
+        <button class="btn" data-example="dining">What's for lunch?</button>
+        <button class="btn" data-example="library">Library due date</button>
+        <button class="btn" data-example="schedule">My class schedule</button>
+      </div>
+
+      <div style="flex:1"></div>
+
+      <div style="font-size:13px;opacity:0.95">
+        <div style="margin-bottom:6px">Local demo data (browser-only)</div>
+        <pre class="db" aria-hidden="false" id="db-snippet">
+{
+  "schedules": { "alice": ["CS101 9:00-10:20","MATH220 13:00-14:20"] },
+  "dining": { "cafeteria":"Pasta Bowl", "hours":"7:30-20:00" },
+  "library": { "open":"8:00-22:00", "due":"14 days" },
+  "facilities": { "gym":"Building A, 6:00-23:00", "pool":"Building C, 8:00-20:00" }
+}
+        </pre>
+      </div>
+      <footer>Note: This demo runs entirely in your browser. Replace the simple handler with a real conversational AI backend for production.</footer>
+    </aside>
+
+    <main class="main" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Chat with campus assistant</h2>
+        <div style="font-size:13px;color:var(--muted)">Try: "Where is the gym?"</div>
+      </div>
+
+      <section class="chat-area" id="chat" role="log" aria-label="Conversation">
+        <div>
+          <div class="meta">Assistant</div>
+          <div class="message msg-bot">
+            Hi! I'm your Smart Campus Assistant. Ask about schedules, facilities, dining, library services, or administrative procedures.
+          </div>
+        </div>
+      </section>
+
+      <div class="input-row" role="region" aria-label="Send message">
+        <input type="text" id="input" class="input" placeholder="Ask about campus schedules, dining, library, facilities..." aria-label="Message input" />
+        <button id="send" class="send" aria-label="Send message">Send</button>
+      </div>
+
+      <div class="info-panel" aria-hidden="false">
+        <strong>How it works:</strong>
+        <div style="margin-top:6px">
+          This demo uses an in-browser dataset and a lightweight intent matcher to produce helpful answers. In a full implementation you would:
+          <ul style="margin:8px 0 4px 18px;color:var(--muted)">
+            <li>Send user messages to a conversational AI (LLM) with your campus database attached.</li>
+            <li>Use retrieval (RAG) to return precise policy, schedule, or contact info from campus docs.</li>
+            <li>Securely authenticate users for personalized schedules and admin procedures.</li>
+          </ul>
+        </div>
+        <div style="margin-top:8px">
+          Quick tips:
+          <span class="chip">Add auth</span><span class="chip">RAG</span><span class="chip">Webhooks</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // In-browser campus "database"
+    const campusDB = {
+      schedules: {
+        alice: ["CS101 — Mon/Wed 9:00-10:20 • Room 204","MATH220 — Tue/Thu 13:00-14:20 • Room 102"]
+      },
+      dining: {
+        cafeteria: { menu: ["Pasta Bowl","Grilled Veg Wrap","Chicken Salad"], hours: "7:30 - 20:00" },
+        cafe: { menu: ["Espresso","Bagels","Fruit Cups"], hours: "8:00 - 18:00" }
+      },
+      library: { open: "8:00 - 22:00 (Mon-Fri), 10:00 - 18:00 (Sat-Sun)", due_policy: "Books due in 14 days; renew online or at desk." },
+      facilities: { gym: "Building A, 6:00 - 23:00", pool: "Building C, 8:00 - 20:00" },
+      admin: {
+        registrar: "registrar@campus.edu • 555-0123 — Enrollment, transcripts",
+        it: "it-help@campus.edu • 555-0456 — Account & Wi-Fi support"
+      }
+    };
+
+    // References to DOM
+    const chatEl = document.getElementById('chat');
+    const inputEl = document.getElementById('input');
+    const sendBtn = document.getElementById('send');
+    const quickButtons = document.querySelectorAll('.btn');
+
+    // Utility to append messages
+    function appendMessage(text, from='bot') {
+      const wrapper = document.createElement('div');
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = from === 'user' ? 'You' : 'Assistant';
+      const msg = document.createElement('div');
+      msg.className = 'message ' + (from === 'user' ? 'msg-user' : 'msg-bot');
+      msg.innerHTML = text.replace(/\n/g,'<br>');
+      wrapper.appendChild(meta);
+      wrapper.appendChild(msg);
+      chatEl.appendChild(wrapper);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    // Simple intent-based handler (demo)
+    function handleMessage(text) {
+      const t = text.toLowerCase();
+
+      // Greeting
+      if (/^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t)) {
+        return "Hello! How can I help you today? I can answer about schedules, dining, library hours, facilities, or admin contacts.";
+      }
+
+      // Schedules
+      if (t.includes('my schedule') || t.includes('class schedule') || t.includes('schedule for')) {
+        // demo: assume user "alice"
+        const user = 'alice';
+        const sched = campusDB.schedules[user];
+        if (sched) {
+          return `Here is your schedule (demo user <strong>${user}</strong>):\n<ul>${
+            sched.map(s => `<li>${s}</li>`).join('')
+          }</ul>`;
+        } else {
+          return "I couldn't find your schedule. Please sign in so I can retrieve your personalized schedule.";
+        }
+      }
+
+      // Dining/menu
+      if (t.includes('lunch') || t.includes('menu') || t.includes('what\'s for') || t.includes('dining')) {
+        const caf = campusDB.dining.cafeteria;
+        return `Today's cafeteria specials: <strong>${caf.menu.join(', ')}</strong>. Hours: ${caf.hours}.`;
+      }
+
+      // Library
+      if (t.includes('library') || t.includes('due') || t.includes('borrow') || t.includes('renew')) {
+        return `Library hours: ${campusDB.library.open}. Policy: ${campusDB.library.due_policy}`;
+      }
+
+      // Facilities
+      if (t.includes('gym') || t.includes('pool') || t.includes('facilit')) {
+        return `Facilities: Gym — ${campusDB.facilities.gym}. Pool — ${campusDB.facilities.pool}.`;
+      }
+
+      // Admin procedures / contacts
+      if (t.includes('registrar') || t.includes('transcript') || t.includes('enroll') || t.includes('admin')) {
+        return `Registrar: ${campusDB.admin.registrar}\nIT Help: ${campusDB.admin.it}`;
+      }
+
+      // Fallback suggestion + example transformation (how to integrate an LLM)
+      return `I didn't fully understand that. You can try asking: "Where is the gym?", "What's for lunch?", or "Show my class schedule".\n\n` +
+             `<em>Implementation note:</em> In production, forward the user message to a conversational AI endpoint and pass the campus database or documents as context (retrieval-augmented generation) to produce accurate, citation-backed answers.`;
+    }
+
+    // Simulate asynchronicity slightly for UX (but everything happens now in this script)
+    function sendUserMessage(text) {
+      if (!text || !text.trim()) return;
+      appendMessage(escapeHtml(text), 'user');
+      inputEl.value = '';
+      // show thinking indicator
+      const thinking = document.createElement('div');
+      thinking.className = 'message msg-bot';
+      thinking.textContent = 'Thinking…';
+      const meta = document.createElement('div'); meta.className='meta'; meta.textContent='Assistant';
+      const wrapper = document.createElement('div');
+      wrapper.appendChild(meta); wrapper.appendChild(thinking);
+      chatEl.appendChild(wrapper);
+      chatEl.scrollTop = chatEl.scrollHeight;
+
+      // "process" and replace thinking with answer
+      setTimeout(() => {
+        wrapper.remove();
+        const reply = handleMessage(text);
+        appendMessage(reply, 'bot');
+      }, 500);
+    }
+
+    // hook events
+    sendBtn.addEventListener('click', ()=> sendUserMessage(inputEl.value));
+    inputEl.addEventListener('keydown', (e)=> { if (e.key === 'Enter') { sendUserMessage(inputEl.value); }});
+    quickButtons.forEach(btn=>{
+      btn.addEventListener('click', ()=> {
+        const ex = btn.dataset.example;
+        let q = "Campus hours";
+        if (ex === 'hours') q = "What are the campus hours?";
+        if (ex === 'dining') q = "What's for lunch at the cafeteria?";
+        if (ex === 'library') q = "When is my library book due?";
+        if (ex === 'schedule') q = "Show my class schedule";
+        sendUserMessage(q);
+      });
+    });
+
+    // small helper to avoid XSS when appending user messages (bot uses safe HTML intentionally)
+    function escapeHtml(unsafe) {
+      return unsafe
+           .replace(/&/g, "&amp;")
+           .replace(/</g, "&lt;")
+           .replace(/>/g, "&gt;")
+           .replace(/"/g, "&quot;")
+           .replace(/'/g, "&#039;");
+    }
+
+    // --- Integration notes for production (example) ---
+    /*
+      // Example: sending user input to a backend conversational AI
+      async function queryBackendLLM(userText, userId) {
+        // Replace with your production API endpoint. Always authenticate the request.
+        const resp = await fetch('/api/chat', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ userId, message: userText })
+        });
+        const data = await resp.json();
+        return data.reply; // expect HTML-safe or markdown
+      }
+
+      // To implement: before sending to LLM, run a retrieval step on campus docs
+      // to provide relevant context (schedules, policies, menus). This ensures accurate,
+      // cite-able answers.
+    */
+  </script>
+</body>
+</html>
